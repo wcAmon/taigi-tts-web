@@ -1,0 +1,12 @@
+# build output and downloads
+dist/
+upstream/
+sdk/node_modules/
+sdk/test/out/
+export/.venv/
+export/models-*/
+# MOE-derived (CC BY-ND 3.0 TW): local reference / parity data only, never publish
+export/ref/
+export/parity/
+__pycache__/
+assets/

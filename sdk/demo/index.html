@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦆</text></svg>">
+<title>外行台語語音 · 網頁 SDK 測試</title>
+<style>
+  :root { --fg: #1d1d1f; --muted: #6b6b70; --line: #e3e3e6; --bg: #fafaf8; --accent: #2f6f5e; --card: #fff; }
+  @media (prefers-color-scheme: dark) { :root { --fg: #ececec; --muted: #9a9aa0; --line: #33343a; --bg: #17181b; --card: #1f2024; --accent: #6cc3a8; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.6 system-ui, -apple-system, "Noto Sans TC", "PingFang TC", sans-serif; color: var(--fg); background: var(--bg); }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; }
+  h2 { font-size: 1rem; margin: 0 0 12px; }
+  label { color: var(--muted); font-size: .9rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin-bottom: 12px; }
+  select, input[type=number] { font: inherit; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--fg); }
+  input[type=number] { width: 5.5em; }
+  textarea { width: 100%; min-height: 110px; font: inherit; font-size: 1.1rem; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--fg); resize: vertical; }
+  button { font: inherit; padding: 7px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  @media (prefers-color-scheme: dark) { button.primary { color: #10201b; } }
+  button:disabled { opacity: .45; cursor: default; }
+  progress { width: 100%; height: 8px; }
+  .samples { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+  .samples button { font-size: .85rem; padding: 3px 10px; }
+  .status { font-size: .9rem; color: var(--muted); min-height: 1.4em; }
+  .lines { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .9rem; }
+  .lines div { padding: 6px 0; border-top: 1px solid var(--line); }
+  .lines div:first-child { border-top: 0; }
+  .lines .han { font-family: inherit; color: var(--muted); font-size: .85rem; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 10px; }
+  .stat { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  .stat b { display: block; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--muted); font-size: .8rem; }
+  pre { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px; overflow-x: auto; font-size: .82rem; }
+  .fine { color: var(--muted); font-size: .82rem; }
+  a { color: var(--accent); }
+  .check { margin: 12px 0; }
+  .marked { font-size: 1.1rem; line-height: 2; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; white-space: pre-wrap; }
+  .marked mark { border-radius: 3px; padding: 1px 1px; color: inherit; }
+  .marked mark.error { background: #f3c4c4; } .marked mark.warning { background: #f6e3a8; } .marked mark.info { background: #cfe3f5; }
+  @media (prefers-color-scheme: dark) { .marked mark.error { background: #6b2c2c; } .marked mark.warning { background: #5e4d17; } .marked mark.info { background: #23415c; } }
+  .issues { margin: 8px 0 0; padding-left: 1.2em; font-size: .92rem; }
+  .issues li { margin: 2px 0; }
+  .lvl { font-size: .75rem; padding: 0 6px; border-radius: 4px; margin-right: 6px; border: 1px solid var(--line); }
+  .ok { color: var(--accent); font-size: .92rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>外行台語語音 · 網頁 SDK</h1>
+  <p class="sub">台語漢字轉語音，模型與前處理全部在瀏覽器裡跑（onnxruntime-web），文字不會送到伺服器。</p>
+
+  <section>
+    <h2>1. 載入模型</h2>
+    <div class="row">
+      <label>精度 <select id="precision"><option value="fp16">fp16 儲存（64 MB）</option><option value="fp32">fp32（128 MB）</option></select></label>
+      <label>後端 <select id="backend"><option value="wasm">WASM（CPU）</option><option value="webgpu">WebGPU</option></select></label>
+      <label>執行緒 <input id="threads" type="number" min="1" max="16" value="4"></label>
+      <button id="load" class="primary">載入</button>
+    </div>
+    <progress id="prog" value="0" max="1" hidden></progress>
+    <div class="status" id="loadStatus">第一次會下載約 70 MB，之後從瀏覽器快取載入。</div>
+  </section>
+
+  <section>
+    <h2>2. 合成</h2>
+    <textarea id="text">歹勢，我毋知影。阮阿媽佇厝內煮飯，伊真古錐！</textarea>
+    <div class="samples" id="samples"></div>
+    <div class="row">
+      <label>腔口 <select id="accent"><option value="moe">教育部（moe）</option><option value="suisiann">媠聲發音人（suisiann）</option></select></label>
+      <label>語速 <select id="speed"><option value="0.85">快</option><option value="1" selected>正常</option><option value="1.15">慢</option><option value="1.3">真慢</option></select></label>
+      <label>種子 <input id="seed" type="number" value="1"></label>
+      <label>步數 <input id="steps" type="number" min="1" max="32" value="10"></label>
+    </div>
+    <div class="row">
+      <button id="speak" class="primary" disabled>唸出來</button>
+      <button id="stop" disabled>停止</button>
+      <button id="wav" disabled>下載 WAV</button>
+      <button id="tailoBtn" disabled>只看 Tâi-lô</button>
+      <button id="checkBtn" disabled>檢查輸入</button>
+    </div>
+    <div class="status" id="synthStatus"></div>
+    <div class="stats" id="stats" hidden>
+      <div class="stat"><b id="sFirst">–</b><span>第一句出聲（秒）</span></div>
+      <div class="stat"><b id="sAudio">–</b><span>音檔長度（秒）</span></div>
+      <div class="stat"><b id="sRtf">–</b><span>運算速度（倍即時）</span></div>
+      <div class="stat"><b id="sSplit">–</b><span>前處理／聲學／聲碼（ms）</span></div>
+    </div>
+    <div class="check" id="check" hidden>
+      <div class="marked" id="marked"></div>
+      <ul class="issues" id="issues"></ul>
+    </div>
+    <div class="lines" id="lines"></div>
+  </section>
+
+  <section>
+    <h2>在別的網頁使用</h2>
+    <pre id="snippet"></pre>
+    <p class="fine">SDK 會自己開 Web Worker，模型存在瀏覽器的 Cache Storage。網頁要多執行緒，必須送出 <code>Cross-Origin-Opener-Policy: same-origin</code> 和 <code>Cross-Origin-Embedder-Policy: require-corp</code>；沒有的話一樣能用，只是單執行緒。</p>
+  </section>
+
+  <p class="fine">
+    聲音：<a href="https://huggingface.co/Ryanjelly/gua-hang-taigi-tts" target="_blank" rel="noopener">Guā-hâng TTS 外行</a>（Ryan Jelinek），發音人王秀容（Ông Siù-iông，台灣媠聲 Suí-siann）。
+    權重、資料與合成出來的語音為 CC BY-SA 4.0，詳見 <a href="licences/gua-hang-LICENCES.md">LICENCES</a>。<br>
+    詞典的教育部部分：瀏覽器下載未修改的<a href="https://sutian.moe.edu.tw/">《臺灣台語常用詞辭典》</a>試算表
+    （<a href="frontend/kautian.ods">kautian.ods</a>，CC BY-ND 3.0 TW），在你的瀏覽器裡建立詞典；本站不散布由它衍生的檔案。
+    其他來源見 <a href="frontend/SOURCES.md">SOURCES.md</a>。
+    請勿用這個聲音冒充她或任何真人。執行環境：onnxruntime-web（MIT）。
+  </p>
+</main>
+<script type="module">
+import { TaigiTTS } from "./taigi-tts.js";
+import { TaigiText } from "./taigi-text.js";
+
+const $ = (id) => document.getElementById(id);
+const SAMPLES = ["歹勢，我毋知影。", "我明仔載早起6點半就愛出門。", "阮阿媽佇厝內煮飯，伊真古錐！",
+  "今仔日天氣真好，咱來去公園行行咧。", "這台車NT$1,250,000，有影真貴。", "電話0912-345-678，請佇3/15以前敲予我。",
+  "你食飽未？", "多謝你的幫忙，後擺有閒才閣來坐。", "我明天要去學校，不知道他在哪裡。", "我買iPhone 15，真好用😀"];
+for (const s of SAMPLES) {
+  const b = document.createElement("button");
+  b.textContent = s.length > 14 ? s.slice(0, 13) + "…" : s;
+  b.title = s;
+  b.onclick = () => { $("text").value = s; };
+  $("samples").append(b);
+}
+$("snippet").textContent = `<script type="module">
+  import { TaigiTTS } from "${new URL("taigi-tts.js", location.href).href}";
+  const tts = await TaigiTTS.load({ onProgress: (p) => console.log(p.loaded / p.total) });
+  // 在按鈕的 click 裡呼叫（瀏覽器要使用者互動才准播音）
+  button.onclick = () => tts.speak("歹勢，我毋知影。");
+  // 或拿音檔：{ audio: Float32Array, sampleRate: 24000 }
+  const { audio } = await tts.synthesize("伊真古錐！");
+  const wav = TaigiTTS.toWav(audio);
+<\/script>`;
+
+let tts = null, current = null, last = null, tx = null;
+// the text check needs only the front end (~2 MB), so it works before the models are loaded
+// the first visit builds the lexicon from the MOE spreadsheet in this browser (then it is cached)
+const checkLabel = $("checkBtn").textContent;
+TaigiText.load({ onProgress: (p) => {
+  $("checkBtn").textContent = p.stage === "download" ? `下載教育部辭典… ${Math.round(p.fraction * 100)}%`
+    : `建立詞典… ${Math.round(p.fraction * 100)}%`;
+} }).then((t) => { tx = t; $("checkBtn").textContent = checkLabel; $("checkBtn").disabled = false; })
+  .catch((e) => { $("checkBtn").textContent = "詞典載入失敗"; console.error(e); });
+
+const LEVEL_ZH = { error: "錯誤", warning: "警告", info: "提示" };
+function showCheck(r) {
+  $("check").hidden = false;
+  const m = $("marked");
+  m.textContent = "";
+  let at = 0;
+  const marks = r.issues.filter((i) => i.length > 0).sort((a, b) => a.index - b.index);
+  for (const i of marks) {
+    if (i.index < at) continue;
+    m.append(r.text.slice(at, i.index));
+    const k = document.createElement("mark");
+    k.className = i.level; k.title = i.message; k.textContent = r.text.slice(i.index, i.index + i.length);
+    m.append(k);
+    at = i.index + i.length;
+  }
+  m.append(r.text.slice(at));
+  const ul = $("issues");
+  ul.textContent = "";
+  if (!r.issues.length) {
+    const li = document.createElement("li"); li.className = "ok"; li.textContent = "沒有問題"; ul.append(li);
+  }
+  for (const i of r.issues) {
+    const li = document.createElement("li");
+    const b = document.createElement("span");
+    b.className = "lvl"; b.textContent = LEVEL_ZH[i.level];
+    li.append(b, i.message);
+    ul.append(li);
+  }
+}
+
+$("checkBtn").onclick = () => {
+  const r = tx.check($("text").value, { accent: $("accent").value });
+  showCheck(r);
+  console.log("check", r);
+};
+const fmt = (b) => (b / 1e6).toFixed(1) + " MB";
+
+$("load").onclick = async () => {
+  $("load").disabled = true;
+  tts?.dispose();
+  $("prog").hidden = false;
+  $("loadStatus").textContent = "下載中…";
+  const t0 = performance.now();
+  try {
+    tts = await TaigiTTS.load({
+      precision: $("precision").value, backend: $("backend").value, threads: Number($("threads").value),
+      onProgress: (p) => {
+        $("prog").max = p.total || 1; $("prog").value = p.loaded;
+        $("loadStatus").textContent = `下載中… ${fmt(p.loaded)} / ${fmt(p.total)}` +
+          (p.building != null && p.building < 1 ? ` · 第一次使用，正在從教育部辭典建立詞典 ${Math.round(p.building * 100)}%` : "");
+      },
+    });
+    const i = tts.info;
+    $("loadStatus").textContent = `好了：${((performance.now() - t0) / 1000).toFixed(1)} 秒（下載 ${(i.downloadMs / 1000).toFixed(1)} 秒）· ` +
+      `${i.backend} · ${i.precision} · ${i.threads} 執行緒${i.crossOriginIsolated ? "" : "（此頁沒有跨來源隔離，只能單執行緒）"} · 詞典 ${i.lexiconWords.toLocaleString()} 詞` +
+      (i.lexiconBuilt ? "（剛從教育部辭典建立）" : "（瀏覽器快取）");
+    for (const id of ["speak", "wav", "tailoBtn"]) $(id).disabled = false;
+  } catch (e) {
+    $("loadStatus").textContent = "載入失敗：" + e.message;
+    console.error(e);
+  } finally {
+    $("load").disabled = false;
+    $("prog").hidden = true;
+  }
+};
+
+const opts = () => ({ accent: $("accent").value, lengthScale: Number($("speed").value), seed: Number($("seed").value),
+  steps: Number($("steps").value) });
+
+function showLine(c) {
+  const d = document.createElement("div");
+  d.innerHTML = `<span class="han"></span><br>`;
+  d.querySelector(".han").textContent = c.sentence;
+  d.append(c.line);
+  $("lines").append(d);
+}
+
+function showStats(r, tFirst) {
+  const audioS = r.audio.length / r.sampleRate;
+  const compute = (r.timing.frontendMs + r.timing.acousticMs + r.timing.vocoderMs) / 1000;
+  $("stats").hidden = false;
+  $("sFirst").textContent = tFirst ? tFirst.toFixed(2) : "–";
+  $("sAudio").textContent = audioS.toFixed(2);
+  $("sRtf").textContent = compute > 0 ? (audioS / compute).toFixed(1) + "×" : "–";
+  $("sSplit").textContent = `${r.timing.frontendMs} / ${r.timing.acousticMs} / ${r.timing.vocoderMs}`;
+}
+
+$("speak").onclick = async () => {
+  current?.stop();
+  $("lines").textContent = "";
+  $("synthStatus").textContent = "合成中…";
+  $("stop").disabled = false;
+  const t0 = performance.now();
+  let tFirst = 0;
+  const ctx = new AudioContext();
+  current = tts.speak($("text").value, { ...opts(), audioContext: ctx,
+    onChunk: (c) => { if (!tFirst) tFirst = (performance.now() - t0) / 1000; showLine(c); } });
+  try {
+    const r = await current.done;
+    last = r;
+    showStats(r, tFirst);
+    $("synthStatus").textContent = r.cancelled ? "已停止" : "";
+  } catch (e) {
+    $("synthStatus").textContent = "錯誤：" + e.message;
+  } finally {
+    $("stop").disabled = true;
+    ctx.close();
+  }
+};
+
+$("stop").onclick = () => current?.stop();
+
+$("wav").onclick = async () => {
+  $("synthStatus").textContent = "合成中…";
+  const t0 = performance.now();
+  const r = await tts.synthesize($("text").value, opts());
+  showStats(r, 0);
+  $("synthStatus").textContent = "";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([TaigiTTS.toWav(r.audio)], { type: "audio/wav" }));
+  a.download = "taigi-tts.wav";
+  a.click();
+};
+
+$("tailoBtn").onclick = async () => {
+  $("lines").textContent = "";
+  for (const c of await tts.tailo($("text").value, { accent: $("accent").value })) showLine(c);
+};
+</script>
+</body>
+</html>

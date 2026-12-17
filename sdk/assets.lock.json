@@ -1,0 +1,125 @@
+{
+ "note": "build inputs: node fetch-assets.mjs downloads each from Hugging Face at the pinned revision and checks sha256",
+ "files": [
+  {
+   "path": "models/fp16/encoder_c2.onnx",
+   "repo": "wcamon/gua-hang-taigi-tts-onnx",
+   "rev": "c99e030996e9a6f5da4f4cb243de5962ade1f214",
+   "file": "models/fp16/encoder_c2.onnx",
+   "size": 14704615,
+   "sha256": "a08bb96899fa5991b9d3093677d11479b099ac1c78a67f4639471a8baa647513"
+  },
+  {
+   "path": "models/fp16/flow_c2.onnx",
+   "repo": "wcamon/gua-hang-taigi-tts-onnx",
+   "rev": "c99e030996e9a6f5da4f4cb243de5962ade1f214",
+   "file": "models/fp16/flow_c2.onnx",
+   "size": 22393753,
+   "sha256": "fe79e678fa7858fa1cdf2579ba4f97b766086a15582b3af4a43d1794252d0e3e"
+  },
+  {
+   "path": "models/fp16/vocos.onnx",
+   "repo": "wcamon/gua-hang-taigi-tts-onnx",
+   "rev": "c99e030996e9a6f5da4f4cb243de5962ade1f214",
+   "file": "models/fp16/vocos.onnx",
+   "size": 27142614,
+   "sha256": "0784575ff338be3f3da5fbf7d29839d861c6f01222ac15dea9317c983f99cea4"
+  },
+  {
+   "path": "models/fp32/encoder_c2.onnx",
+   "repo": "wcamon/gua-hang-taigi-tts-onnx",
+   "rev": "c99e030996e9a6f5da4f4cb243de5962ade1f214",
+   "file": "models/fp32/encoder_c2.onnx",
+   "size": 29064714,
+   "sha256": "86ec7e7a62c7c17912aed660cdf9000977a485fb79d4156ebcd661b78fa3c4c7"
+  },
+  {
+   "path": "models/fp32/flow_c2.onnx",
+   "repo": "wcamon/gua-hang-taigi-tts-onnx",
+   "rev": "c99e030996e9a6f5da4f4cb243de5962ade1f214",
+   "file": "models/fp32/flow_c2.onnx",
+   "size": 44528061,
+   "sha256": "43d3ba6062394001ce305a6509cf1938de3c71ba0ef20321c09d5861da95093e"
+  },
+  {
+   "path": "models/fp32/vocos.onnx",
+   "repo": "wcamon/gua-hang-taigi-tts-onnx",
+   "rev": "c99e030996e9a6f5da4f4cb243de5962ade1f214",
+   "file": "models/fp32/vocos.onnx",
+   "size": 54155884,
+   "sha256": "6a7c5060508f6a987f3e9374471885231752f8846f5e014f734f4e83969941d1"
+  },
+  {
+   "path": "frontend/base.json",
+   "repo": "wcamon/gua-hang-taigi-tts-onnx",
+   "rev": "c99e030996e9a6f5da4f4cb243de5962ade1f214",
+   "file": "frontend/base.json",
+   "size": 6435468,
+   "sha256": "961f0fb1de413c048909e4b1ca814cacd0b0ef187f8a45aeb6abc37898d5707a"
+  },
+  {
+   "path": "frontend/ctx.json",
+   "repo": "wcamon/gua-hang-taigi-tts-onnx",
+   "rev": "c99e030996e9a6f5da4f4cb243de5962ade1f214",
+   "file": "frontend/ctx.json",
+   "size": 934918,
+   "sha256": "3c821a1b190bbda07441f28fb657479f0c64c07e9ff3635ad2526cd583e53fd6"
+  },
+  {
+   "path": "frontend/seg.json",
+   "repo": "wcamon/gua-hang-taigi-tts-onnx",
+   "rev": "c99e030996e9a6f5da4f4cb243de5962ade1f214",
+   "file": "frontend/seg.json",
+   "size": 4666338,
+   "sha256": "0ab930fb2f37de5c1fb3ba971391745ca885b66a6b1884f428feaddecc1cbd69"
+  },
+  {
+   "path": "models/acoustic.json",
+   "repo": "Ryanjelly/gua-hang-taigi-tts",
+   "rev": "c436620d4d06566b3d2cbef76ea152906dc3f34c",
+   "file": "models/acoustic.json",
+   "size": 459,
+   "sha256": "e89d9737f4bf3ad13fff169dcad6d152df1ff45140b27a50cef6059ebbd2fd34"
+  },
+  {
+   "path": "frontend/kautian.ods",
+   "repo": "Ryanjelly/gua-hang-taigi-tts",
+   "rev": "c436620d4d06566b3d2cbef76ea152906dc3f34c",
+   "file": "data/moe_kautian/kautian.ods",
+   "size": 4473823,
+   "sha256": "cb1222811f3dd690db9fd772800ca48d3a3362fc15980c5388ac2a3ca33d95d7"
+  },
+  {
+   "path": "licences/gua-hang-LICENCES.md",
+   "repo": "Ryanjelly/gua-hang-taigi-tts",
+   "rev": "c436620d4d06566b3d2cbef76ea152906dc3f34c",
+   "file": "LICENCES.md",
+   "size": 5054,
+   "sha256": "b68e39ff4e7b9324a12a1dad13923e495f6674ce5b9f8986e3822999631aebcf"
+  },
+  {
+   "path": "licences/gua-hang-LICENSE",
+   "repo": "Ryanjelly/gua-hang-taigi-tts",
+   "rev": "c436620d4d06566b3d2cbef76ea152906dc3f34c",
+   "file": "LICENSE",
+   "size": 1069,
+   "sha256": "2e4cf566eb1172406637d32f877fcedccc6a5abd09d5a0122cc258f2b71af553"
+  },
+  {
+   "path": "licences/Matcha-TTS.LICENSE",
+   "repo": "Ryanjelly/gua-hang-taigi-tts",
+   "rev": "c436620d4d06566b3d2cbef76ea152906dc3f34c",
+   "file": "third_party_licences/Matcha-TTS.LICENSE",
+   "size": 1090,
+   "sha256": "9d9f7aed1de7ca6e41bdadc9fed1c4c6bc312c4858fcbaecc808237d8a784343"
+  },
+  {
+   "path": "licences/Vocos.LICENSE",
+   "repo": "Ryanjelly/gua-hang-taigi-tts",
+   "rev": "c436620d4d06566b3d2cbef76ea152906dc3f34c",
+   "file": "third_party_licences/Vocos.LICENSE",
+   "size": 1089,
+   "sha256": "7865b6c5e98dee811bd1a2e57f299d32d7fd7f7d4beb7ffc5738de490eb6987f"
+  }
+ ]
+}

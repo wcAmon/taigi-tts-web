@@ -1,0 +1,12 @@
+{
+  "name": "taigi-tts-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Guā-hâng Taigi TTS in the browser: JS front end + onnxruntime-web",
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "onnxruntime-node": "1.31.1",
+    "onnxruntime-web": "1.31.1"
+  }
+}
